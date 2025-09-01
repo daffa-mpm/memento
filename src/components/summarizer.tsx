@@ -17,6 +17,7 @@ export function Summarizer() {
   const [transcript, setTranscript] = useState<string>('');
   const [summary, setSummary] = useState<SummarizeMeetingTranscriptOutput | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -55,6 +56,10 @@ export function Summarizer() {
     setError(null);
   }
   
+  const handleTranscriptUpdate = (newTranscript: string) => {
+    setTranscript(currentTranscript => currentTranscript ? `${currentTranscript}\n${newTranscript}` : newTranscript);
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
       <header className="sticky top-0 z-10 flex items-center h-16 px-4 md:px-8 border-b bg-background/80 backdrop-blur-sm">
@@ -74,19 +79,24 @@ export function Summarizer() {
               <CardDescription>Record, upload, or paste your meeting transcript below to get a summary.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <SummarizerControls onSampleTranscript={handleSampleTranscript}/>
+              <SummarizerControls 
+                onSampleTranscript={handleSampleTranscript}
+                onTranscriptUpdate={handleTranscriptUpdate}
+                isRecording={isRecording}
+                setIsRecording={setIsRecording}
+              />
               <div className="grid w-full gap-2">
                 <Label htmlFor="transcript">Transcript</Label>
                 <Textarea
                   id="transcript"
-                  placeholder="Paste your transcript here..."
+                  placeholder="Paste your transcript here, or use the recording feature."
                   value={transcript}
                   onChange={(e) => setTranscript(e.target.value)}
                   className="h-64 lg:h-96"
-                  disabled={isLoading}
+                  disabled={isLoading || isRecording}
                 />
               </div>
-              <Button onClick={handleSummarize} disabled={isLoading || !transcript} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+              <Button onClick={handleSummarize} disabled={isLoading || !transcript || isRecording} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
